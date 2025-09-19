@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Feliz Cumpleaños</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: black;
+      font-family: Arial, sans-serif;
+    }
+
+    /* Texto central */
+    #mensaje {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #ff0080; /* rosa neón */
+      font-size: 4em;
+      font-weight: bold;
+      text-shadow: 0 0 10px #ff0080, 0 0 20px #ff0080, 0 0 30px #ff0080;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Texto central -->
+  <div id="mensaje">Feliz cumpleaños</div>
+
+  <!-- Canvases para efectos -->
+  <canvas id="matrix"></canvas>
+  <canvas id="fireworks"></canvas>
+
+  <script>
+    //--------------------
+    // Efecto Matrix
+    //--------------------
+    const canvasMatrix = document.getElementById("matrix");
+    const ctxMatrix = canvasMatrix.getContext("2d");
+
+    canvasMatrix.height = window.innerHeight;
+    canvasMatrix.width = window.innerWidth;
+
+    const letters = "TE QUIERO ".split("");
+    const fontSize = 16;
+    const columns = canvasMatrix.width / fontSize;
+    const drops = [];
+
+    for (let x = 0; x < columns; x++) drops[x] = 1;
+
+    function drawMatrix() {
+      ctxMatrix.fillStyle = "rgba(0, 0, 0, 0.05)";
+      ctxMatrix.fillRect(0, 0, canvasMatrix.width, canvasMatrix.height);
+
+      ctxMatrix.fillStyle = "#ff0080"; // rosa neón
+      ctxMatrix.font = fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters[Math.floor(Math.random() * letters.length)];
+        ctxMatrix.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvasMatrix.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+    setInterval(drawMatrix, 40);
+
+    //--------------------
+    // Fuegos Artificiales con "Deyna"
+    //--------------------
+    const canvasFireworks = document.getElementById("fireworks");
+    const ctxFW = canvasFireworks.getContext("2d");
+
+    canvasFireworks.width = window.innerWidth;
+    canvasFireworks.height = window.innerHeight;
+
+    let particles = [];
+
+    class Particle {
+      constructor(x, y, angle, speed) {
+        this.x = x;
+        this.y = y;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.life = 100;
+        this.opacity = 1;
+        this.text = "Deyna";
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += 0.02; // gravedad
+        this.life--;
+        this.opacity = this.life / 100;
+      }
+
+      draw() {
+        ctxFW.fillStyle = `rgba(255,182,193,${this.opacity})`; // rosa pastel
+        ctxFW.font = "14px Arial";
+        ctxFW.fillText(this.text, this.x, this.y);
+      }
+    }
+
+    function createFirework(x, y) {
+      const count = 40;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count;
+        const speed = Math.random() * 3 + 2;
+        particles.push(new Particle(x, y, angle, speed));
+      }
+    }
+
+    function animateFW() {
+      ctxFW.clearRect(0, 0, canvasFireworks.width, canvasFireworks.height);
+
+      particles.forEach((p, i) => {
+        p.update();
+        p.draw();
+        if (p.life <= 0) particles.splice(i, 1);
+      });
+
+      requestAnimationFrame(animateFW);
+    }
+    animateFW();
+
+    // Evento click para lanzar "Deyna"
+    window.addEventListener("click", (e) => {
+      createFirework(e.clientX, e.clientY);
+    });
+
+    // Ajuste en caso de cambiar el tamaño de pantalla
+    window.addEventListener("resize", () => {
+      canvasMatrix.width = window.innerWidth;
+      canvasMatrix.height = window.innerHeight;
+      canvasFireworks.width = window.innerWidth;
+      canvasFireworks.height = window.innerHeight;
+    });
+  </script>
+
+</body>
+</html>
